@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-
+import {errorHandler} from "./Middlewares/errorHandler.mjs"
 const app = express();
 
 //Register public middleware 
@@ -22,6 +22,5 @@ app.get("/",(req,res)=>{
 })
 
 //Register the Error Handler Middleware
-
-
+app.use(errorHandler);
 export default app;
