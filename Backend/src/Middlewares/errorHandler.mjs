@@ -1,6 +1,7 @@
 import STATUSCODES from "../Constants/StatusCode.mjs";
 
 export const errorHandler = (err,req,res,next) =>{
+    console.error("FULL ERROR:", err);
     const statusCode = err.statusCode ? err.statusCode : 500;
     switch (statusCode)
     {
