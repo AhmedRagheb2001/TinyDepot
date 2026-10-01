@@ -74,10 +74,29 @@ export const loginUser = asyncHandler(async(req,res) =>{
     {
         expiresIn : "15m"
     });
-    res.cookie("acessToken",accessToken,{maxAge : 1000*60*15,
+    const refreshToken = jwt.sign({
+        id : userFound.id
+    },
+    process.env.REFRESH_TOKEN_SECRET,
+    {
+        expiresIn : "7d"
+    });
+    res.cookie("refreshToken", refreshToken, {maxAge : 1000*60*60*24*7,
+        httpOnly : true,
+        path: "api/v1/auth/refresh"
+    });
+    res.cookie("accessToken",accessToken,{maxAge : 1000*60*15,
         httpOnly: true
     });
     res.status(200).json({
         message : `Login successfully`
     });
+})
+
+//@Desc Refresh the access token
+//@Route POST /api/v1/auth/refresh
+//@Access Public
+export const refreshToken = asyncHandler (async (req,res) =>{
+    const refreshToken = req.cookies.refreshToken;
+    
 })

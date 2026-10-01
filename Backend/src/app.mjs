@@ -22,10 +22,6 @@ app.use("/api/v1/auth",authRoutes);
 app.use("/api/v1",userRoutes);
 //Default GET route 
 app.get("/",(req,res)=>{
-    res.cookie("accessToken", "Ahmed2001", {
-        httpOnly : true,
-        sameSite : "lax"
-    })
     res.status(200).json({
         message : "Welcome to Tiny Depot"
     })
