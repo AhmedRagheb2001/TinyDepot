@@ -97,6 +97,30 @@ export const loginUser = asyncHandler(async(req,res) =>{
 //@Route POST /api/v1/auth/refresh
 //@Access Public
 export const refreshToken = asyncHandler (async (req,res) =>{
-    const refreshToken = req.cookies.refreshToken;
-    
+    const userId = req.userId;
+    const userFound = await prisma.user.findUnique({
+        where : {
+            id : userId
+        },
+        select : {
+            id : true,
+            firstName : true,
+            lastName : true,
+            email : true,
+            role : true
+        }
+    });
+
+    const newAccessToken = jwt.sign(userFound, process.env.ACCESS_TOKEN_SECRET, {
+        expiresIn : "15m"
+    })
+
+    res.clearCookie ("accessToken");
+    res.cookie("accessToken",newAccessToken,{
+        httpOnly : true,
+        maxAge : 1000*60*15
+    })
+    res.status(200).json({
+        message: "Here is the new access token"
+    });
 })
