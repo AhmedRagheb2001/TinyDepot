@@ -3,6 +3,8 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import prisma from "../Config/prisma.mjs";
+import accessTokenGenerate from "../Utils/generateAccessToken.mjs";
+
 dotenv.config();
 
 //@desc Register a new user
@@ -65,15 +67,7 @@ export const loginUser = asyncHandler(async(req,res) =>{
         res.status(400);
         throw new Error("Your password is incorrect");
     }
-    const accessToken = jwt.sign({
-        id : userFound.id,
-        email : userFound.email,
-        role : userFound.role,
-    },
-    process.env.ACCESS_TOKEN_SECRET,
-    {
-        expiresIn : "15m"
-    });
+    const accessToken = accessTokenGenerate(userFound);
     const refreshToken = jwt.sign({
         id : userFound.id
     },
@@ -83,7 +77,7 @@ export const loginUser = asyncHandler(async(req,res) =>{
     });
     res.cookie("refreshToken", refreshToken, {maxAge : 1000*60*60*24*7,
         httpOnly : true,
-        path: "api/v1/auth/refresh"
+        path: "/api/v1/auth/refresh"
     });
     res.cookie("accessToken",accessToken,{maxAge : 1000*60*15,
         httpOnly: true
@@ -101,19 +95,10 @@ export const refreshToken = asyncHandler (async (req,res) =>{
     const userFound = await prisma.user.findUnique({
         where : {
             id : userId
-        },
-        select : {
-            id : true,
-            firstName : true,
-            lastName : true,
-            email : true,
-            role : true
         }
     });
 
-    const newAccessToken = jwt.sign(userFound, process.env.ACCESS_TOKEN_SECRET, {
-        expiresIn : "15m"
-    })
+    const newAccessToken = accessTokenGenerate(userFound);
 
     res.clearCookie ("accessToken");
     res.cookie("accessToken",newAccessToken,{
@@ -124,3 +109,18 @@ export const refreshToken = asyncHandler (async (req,res) =>{
         message: "Here is the new access token"
     });
 })
+
+//@Desc Logout from the account
+//@Route POST /api/v1/auth/logout
+//@Access Private(needs an access token)
+export const logout = (req,res) =>{
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken",
+        {
+            path : "/api/v1/auth/refresh"
+        }
+    );
+    res.status(200).json({
+        message : "Logout successfully"
+    });
+}
