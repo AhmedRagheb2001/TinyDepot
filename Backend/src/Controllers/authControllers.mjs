@@ -124,3 +124,18 @@ export const logout = (req,res) =>{
         message : "Logout successfully"
     });
 }
+
+//@Desc Get the current authenticated user account
+//@Route GET /api/v1/auth/me
+//@Access Private (needs an access token)
+export const getMyAccount = asyncHandler(async(req,res) =>{
+    const {id, firstName, lastName, email, role} = req.user;
+    res.status(200).json({
+        message : "Here is the user information",
+        id, 
+        firstName,
+        lastName,
+        email,
+        role
+    })
+})
