@@ -5,6 +5,7 @@ import {errorHandler} from "./Middlewares/errorHandler.mjs";
 import authRoutes from "./Routes/authRoutes.mjs";
 import userRoutes from "./Routes/userRoutes.mjs";
 import cookieParser from "cookie-parser";
+import categoryRoutes from "./Routes/categoryRoutes.mjs";
 
 const app = express();
 
@@ -20,6 +21,9 @@ app.use(cookieParser());
 //Register Routes
 app.use("/api/v1/auth",authRoutes);
 app.use("/api/v1",userRoutes);
+app.use("/api/v1/categories",categoryRoutes);
+
+
 //Default GET route 
 app.get("/",(req,res)=>{
     res.status(200).json({
