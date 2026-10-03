@@ -69,3 +69,81 @@ export const getUser = asyncHandler(async (req,res) =>{
         userFound : userFound
     });
 })
+
+//@Desc Update user account
+//@Route PATCH /api/v1/users/:userId 
+//@Access Private(needs an access token and permissions to perform this action)
+export const updateUserAccount = asyncHandler(async(req,res) =>{
+    const {firstName, lastName, email,password,role} = req.body;
+    const {userId} = req.params;
+    // const {role} = req.user
+    if(!userId)
+    {
+        res.status(400);
+        throw new Error("Please send s user id");
+    }
+    const updatedUser = await prisma.user.update({
+        where : {
+            id : userId
+        },
+        data :{
+            firstName,
+            lastName,
+            email,
+            password,
+            role
+        },
+        select : {
+            id : true,
+            firstName : true,
+            lastName : true,
+            email : true,
+            role : true
+        }
+    });
+    res.status(200).json({
+        message : "Here is the updated user",
+        updatedUser
+    })
+})
+
+//@Desc Update My Account
+//@Route PATCH /api/v1/users/me 
+//@Access Private(needs an access token)
+export const updateMyAccount = asyncHandler (async(req,res) =>{
+    const {id} = req.user;
+    const {firstName,lastName,email,password}= req.body;
+    const userFound = await prisma.user.findUnique({
+        where : {
+            id : id
+        }
+    });
+    if(!userFound)
+    {
+        res.status(404);
+        throw new Error("The user is not found");
+    }
+    const updatedUser = await prisma.user.update({
+        where : {
+            id : id   
+        },
+        data : {
+            firstName,
+            lastName,
+            email,
+            password,
+        },
+        select :{
+            id : true,
+            firstName : true,
+            lastName : true,
+            email : true,
+            role : true
+        }
+    });
+    res.status(200).json({
+        message : "Here is your updated account : ",
+        updatedUser
+    });
+})
+
