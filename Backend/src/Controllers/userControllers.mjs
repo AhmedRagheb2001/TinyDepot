@@ -147,3 +147,29 @@ export const updateMyAccount = asyncHandler (async(req,res) =>{
     });
 })
 
+//@Desc Deleting My User Account
+//@Route DELETE /api/v1/users/me
+//@Access Private (needs an access token)
+export const deleteMyAccount = asyncHandler(async(req,res) =>{
+    const {id} = req.user;
+    const userFound = await prisma.user.findUnique({
+        where : {
+            id : id
+        }
+    });
+    if(!userFound)
+    {
+        res.status(404);
+        throw new Error("The user is not found!");
+    }
+    await prisma.user.delete({
+        where :{
+            id : id
+        }
+    });
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken");
+    res.status(200).json({
+        message : "Your user account has been removed successfully"
+    });
+})
