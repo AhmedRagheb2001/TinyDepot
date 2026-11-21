@@ -6,6 +6,7 @@ import authRoutes from "./Routes/authRoutes.mjs";
 import userRoutes from "./Routes/userRoutes.mjs";
 import cookieParser from "cookie-parser";
 import categoryRoutes from "./Routes/categoryRoutes.mjs";
+import subcategoryRoutes from "./Routes/subCategoryRoutes.mjs";
 
 const app = express();
 
@@ -20,9 +21,9 @@ app.use(cookieParser());
 
 //Register Routes
 app.use("/api/v1/auth",authRoutes);
-app.use("/api/v1",userRoutes);
+app.use("/api/v1/users",userRoutes);
 app.use("/api/v1/categories",categoryRoutes);
-
+app.use("/api/v1",subcategoryRoutes);
 
 //Default GET route 
 app.get("/",(req,res)=>{

@@ -4,16 +4,16 @@ import accessTokenValidate from "../Middlewares/accessTokenValidate.mjs";
 
 const router = Router();
 
-router.get("/users",accessTokenValidate,getAllUsers);
+router.get("/",accessTokenValidate,getAllUsers);
 
-router.get("/users/:userId",getUser);
+router.get("/:userId",getUser);
 
-router.patch("/users/me",accessTokenValidate,updateMyAccount);
+router.patch("/me",accessTokenValidate,updateMyAccount);
 
-router.patch("/users/:userId",accessTokenValidate,updateUserAccount);
+router.patch("/:userId",accessTokenValidate,updateUserAccount);
 
-router.delete("/users/me",accessTokenValidate,deleteMyAccount);
+router.delete("/me",accessTokenValidate,deleteMyAccount);
 
-router.delete("/users/:userId",deleteUser);
+router.delete("/:userId",deleteUser);
 
 export default router;

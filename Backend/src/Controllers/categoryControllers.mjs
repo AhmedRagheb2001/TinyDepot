@@ -131,3 +131,46 @@ export const deleteCategory = asyncHandler (async (req,res) =>{
         message : "The category has been removed successfully"
     });
 })
+
+//@Desc Get specific Category
+//@Route Get /api/v1/categories/:categoryId
+//access Private (needs an access token only)
+export const getCategory = asyncHandler(async(req,res)=>{
+    const {categoryId} = req.params;
+    if(!categoryId)
+    {
+        res.status(400);
+        throw new Error("Please send a categoryId")
+    }
+    const categoryFound = await prisma.category.findUnique({
+        where : {
+            id : categoryId
+        },
+        select : {
+            id : true,
+            name : true,
+            description : true,
+            createdAt : true,
+            updatedAt : true,
+            subCategories : {
+                select : {
+                    id : true ,
+                    name : true,
+                    description : true,
+                    createdAt : true,
+                    updatedAt : true
+                }
+            }
+        }
+    })
+
+    if(!categoryFound)
+    {
+        res.status(404);
+        throw new Error("The category is not found!");
+    }
+    res.status(200).json({
+        message : "Here is the category Information : ",
+        categoryFound
+    })
+})
