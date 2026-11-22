@@ -47,6 +47,7 @@ model subCategory{
   updatedAt DateTime @updatedAt
   categoryId String
   category Category @relation(fields: [categoryId], references: [id])
+  products Product []
 }
 
 model Product{
@@ -54,19 +55,10 @@ model Product{
   name String 
   barcode String @unique
   description String?
-  price Decimal
+  price Decimal @default(0.0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  subCategoryId String
+  subCategory subCategory @relation(fields: [subCategoryId], references : [id])
 }
 
-model Supplier{
-  id String @id @default(uuid())
-  name String
-  phone String @unique
-  email String @unique
-  address String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  subcategoryId String 
-  subcategory SubCategory @
-}
