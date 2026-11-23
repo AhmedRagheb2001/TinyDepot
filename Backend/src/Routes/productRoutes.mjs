@@ -1,5 +1,7 @@
 import {Router} from "express"
-
+import {createProduct,getAllProducts,getProducts,updateProduct,
+    deleteProduct,deleteProducts
+} from "../Controllers/productControllers.mjs";
 const router = Router();
 
 router.post("/subCategories/:subcategoryId/products",createProduct);
