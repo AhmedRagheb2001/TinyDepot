@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import categoryRoutes from "./Routes/categoryRoutes.mjs";
 import subcategoryRoutes from "./Routes/subCategoryRoutes.mjs";
 import productRoutes from "./Routes/productRoutes.mjs";
+import warehouseRoutes from "./Routes/warehouseRoutes.mjs";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/v1/users",userRoutes);
 app.use("/api/v1/categories",categoryRoutes);
 app.use("/api/v1",subcategoryRoutes);
 app.use("/api/v1",productRoutes);
+app.use("/api/v1/warehouses",warehouseRoutes);
 //Default GET route 
 app.get("/",(req,res)=>{
     res.status(200).json({
