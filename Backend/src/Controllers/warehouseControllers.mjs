@@ -90,3 +90,88 @@ export const getWarehouse = asyncHandler(async(req,res) =>{
         warehouseFound : warehouseFound
     });
 })
+
+//@Desc Update a specific warehouse
+//@Route PATCH /api/v1/warehouses/:warehouseId
+//@Access Private (needs both an access token and Admin permissions)
+export const updateWarehouse = asyncHandler(async(req,res) =>{
+    const {warehouseId} = req.params;
+    const {name,address,phone} = req.body;
+    if(!warehouseId)
+    {
+        res.status(400);
+        throw new Error("Please enter the warehouse ID")
+    }
+    const warehouseFound = await prisma.warehouse.findUnique({
+        where : {
+            id : warehouseId
+        }
+    });
+    if(!warehouseFound)
+    {
+        res.status(404);
+        throw new Error("This warehouse is not found")
+    }
+    const updatedWarehouse = await prisma.warehouse.update({
+        where : {
+            id : warehouseId
+        },
+        data :{
+            name : name ,
+            address : address ,
+            phone : phone
+        },
+        select :{
+            id : true,
+            name : true,
+            address : true,
+            phone : true,
+            createdAt : true,
+            updatedAt : true
+        }
+    });
+    res.status(200).json({
+        message : "The warehouse has been updated successfully and here is its new information : ",
+        updatedWarehouse : updatedWarehouse
+    });
+})
+
+//@Desc Delete a specific warehouse
+//@Route DELETE /api/v1/warehouses/:warehouseId
+//@Access Private (needs both an access token and Admin permissions)
+export const deleteWarehouse = asyncHandler(async(req,res) =>{
+    const {warehouseId} = req.params;
+    if(!warehouseId)
+    {
+        res.status(400);
+        throw new Error("Please enter the warehouse ID")
+    }
+    const warehouseFound = await prisma.warehouse.findUnique({
+        where : {
+            id : warehouseId
+        }
+    });
+    if(!warehouseFound)
+    {
+        res.status(404);
+        throw new Error("This warehouse is not found")
+    }
+    await prisma.warehouse.delete({
+        where : {
+            id : warehouseId
+        }
+    });
+    res.status(200).json({
+        message : "This warehouse has been deleted successfully"
+    });
+})
+
+//@Desc Delete All the warehouses
+//@Route DELETE /api/v1/warehouses
+//@Access Private (needs both an access token and Admin permissions)
+export const deleteAllWarehouses = asyncHandler(async(req,res) =>{
+    await prisma.warehouse.deleteMany();
+    res.status(200).json({
+        message : "All the warehouses have been removed successfully"
+    });
+})
