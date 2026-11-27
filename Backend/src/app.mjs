@@ -9,6 +9,7 @@ import categoryRoutes from "./Routes/categoryRoutes.mjs";
 import subcategoryRoutes from "./Routes/subCategoryRoutes.mjs";
 import productRoutes from "./Routes/productRoutes.mjs";
 import warehouseRoutes from "./Routes/warehouseRoutes.mjs";
+import supplierRoutes from "./Routes/supplierRoutes.mjs";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use("/api/v1/categories",categoryRoutes);
 app.use("/api/v1",subcategoryRoutes);
 app.use("/api/v1",productRoutes);
 app.use("/api/v1/warehouses",warehouseRoutes);
+app.use("/api/v1/suppliers",supplierRoutes);
 //Default GET route 
 app.get("/",(req,res)=>{
     res.status(200).json({
