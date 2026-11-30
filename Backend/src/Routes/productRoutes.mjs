@@ -1,6 +1,6 @@
 import {Router} from "express"
 import {createProduct,getAllProducts,getProducts,updateProduct,
-    deleteProduct,deleteProducts
+    deleteProduct,deleteProducts,getProduct,deleteAllProducts
 } from "../Controllers/productControllers.mjs";
 const router = Router();
 
@@ -10,10 +10,14 @@ router.get("/products",getAllProducts);
 
 router.get("/subCategories/:subcategoryId/products",getProducts);
 
+router.get("/products/:productId",getProduct);
+
 router.patch("/products/:productId",updateProduct);
 
 router.delete("/products/:productId",deleteProduct);
 
 router.delete("/subCategories/:subcategoryId/products",deleteProducts);
+
+router.delete("/products",deleteAllProducts);
 
 export default router;

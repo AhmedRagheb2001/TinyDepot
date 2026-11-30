@@ -1,55 +1,15 @@
 import asyncHandler from "express-async-handler";
 import prisma from "../Config/prisma.mjs";
+import {createProductService,getAllProductsService,
+    getProductsService,updateProductService,
+    deleteProductService,deleteProductsService,getProductService,deleteAllProductsService
+} from "../Services/productServices.mjs";
 
 //@Desc Create a new product
 //@Route POST /api/v1/subCategories/:subcategoryId/products
 //@Access Private (needs both an access token and Admin permissions)
 export const createProduct = asyncHandler (async(req,res) =>{
-    const {subcategoryId} = req.params;
-    const{name,barcode,description,price} = req.body;
-    if(!name || !barcode)
-    {
-        res.status(400);
-        throw new Error("Please enter the name and the barcode of the product");
-    }
-    if(!subcategoryId)
-    {
-        res.status(400);
-        throw new Error("Please enter the subcategory id")
-    }
-    const subcategoryFound = await prisma.subCategory.findUnique({
-        where :{
-            id : subcategoryId
-        }
-    });
-    if(!subcategoryFound)
-    {
-        res.status(404);
-        throw new Error("The subcategory is not found")
-    }
-    const newProduct = await prisma.product.create({
-        data :{
-            name : name,
-            barcode : barcode,
-            description : description,
-            price : price,
-            subCategoryId : subcategoryId
-        },
-        select :{
-            id : true ,
-            name : true,
-            barcode : true,
-            description : true,
-            price : true,
-            createdAt : true,
-            updatedAt : true,
-            subCategory : {
-                select :{
-                    name : true
-                }
-            }
-        }
-    });
+    const newProduct = await createProductService(req.params,req.body);
     res.status(201).json({
         message : "The product has been created successfully and there is its information : ",
         newProduct : newProduct
@@ -60,22 +20,7 @@ export const createProduct = asyncHandler (async(req,res) =>{
 //@Route GET /api/v1/products
 //@Access Private (needs both an access token and Admin permissions)
 export const getAllProducts = asyncHandler(async(req,res)=>{
-    const allProducts = await prisma.product.findMany({
-        select : {
-            id : true ,
-            name : true,
-            barcode : true,
-            description : true,
-            price : true,
-            createdAt : true,
-            updatedAt : true,
-            subCategory : {
-                select : {
-                    name : true
-                }
-            }
-        }
-    });
+    const allProducts = await getAllProductsService();
     res.status(200).json({
         message : "Here are all the products : ",
         allProducts : allProducts
@@ -86,41 +31,7 @@ export const getAllProducts = asyncHandler(async(req,res)=>{
 //@Route GET /api/v1/subCategories/:subcategoryId/products
 //@Access Private(needs only an access token)
 export const getProducts = asyncHandler(async(req,res) =>{
-    const{subcategoryId} = req.params;
-    if(!subcategoryId)
-    {
-        res.status(400);
-        throw new Error("Please enter the subcategory ID")
-    }
-    const subcategoryFound = await prisma.subCategory.findUnique({
-        where : {
-            id : subcategoryId
-        }
-    });
-    if(!subcategoryFound)
-    {
-        res.status(404);
-        throw new Error("The subcategory is not found")
-    }
-    const products = await prisma.product.findMany({
-        where : {
-            subCategoryId : subcategoryId
-        },
-        select : {
-            id : true,
-            name : true,
-            barcode : true,
-            description : true,
-            price : true,
-            createdAt : true,
-            updatedAt : true,
-            subCategory : {
-                select :{
-                    name : true
-                }
-            }
-        }
-    });
+    const products = await getProductsService(req.params);
     res.status(200).json({
         message : "Here are all the products of this subcategory : ",
         products : products 
@@ -131,48 +42,7 @@ export const getProducts = asyncHandler(async(req,res) =>{
 //@Route PATCH /api/v1/products/:productId
 //@Access Private (needs both an access token and Admin permissions)
 export const updateProduct = asyncHandler(async(req,res) =>{
-    const {productId} = req.params;
-    const {name, barcode,description,price} = req.body;
-    if(!productId)
-    {
-        res.status(400);
-        throw new Error("Please enter the product ID")
-    }
-    const productFound = await prisma.product.findUnique({
-        where : {
-            id : productId
-        }
-    });
-    if(!productFound)
-    {
-        res.status(404);
-        throw new Error("This product is not found");
-    }
-    const updatedProduct = await prisma.product.update({
-        where : {
-            id : productId
-        },
-        data : {
-            name : name ,
-            barcode : barcode,
-            description : description,
-            price : price
-        },
-        select : {
-            id : true,
-            name : true,
-            barcode : true,
-            description : true,
-            price : true,
-            createdAt : true,
-            updatedAt : true,
-            subCategory : {
-                select :{
-                    name : true
-                }
-            }
-        }
-    });
+    const updatedProduct = await updateProductService(req.params,req.body);
     res.status(200).json({
         message : "Here is the information of the updated product : ",
         updatedProduct : updatedProduct
@@ -183,27 +53,7 @@ export const updateProduct = asyncHandler(async(req,res) =>{
 //@Route DELETE /api/v1/products/:productId
 //@Access Private (needs both an access token and Admin permissions)
 export const deleteProduct = asyncHandler(async(req,res) =>{
-    const {productId} = req.params;
-    if(!productId)
-    {
-        res.status(400);
-        throw new Error("Please enter the product ID")
-    }
-    const productFound = await prisma.product.findUnique({
-        where : {
-            id : productId
-        }
-    })
-    if(!productFound)
-    {
-        res.status(404);
-        throw new Error("This product is not found")
-    }
-    await prisma.product.delete({
-        where :{
-            id : productId
-        }
-    });
+    await deleteProductService(req.params);
     res.status(200).json({
         message : "The product has been deleted successfully"
     });
@@ -214,29 +64,30 @@ export const deleteProduct = asyncHandler(async(req,res) =>{
 //@Route DELETE /api/v1/subCategories/:subcategoryId/products
 //@Access Private (needs both an access token and Admin permissions)
 export const deleteProducts = asyncHandler(async(req,res)=>{
-    const {subcategoryId} = req.params;
-    if(!subcategoryId)
-    {
-        res.status(400);
-        throw new Error("Please enter the subcategory ID")
-    }
-    const subcategoryFound = await prisma.subCategory.findUnique({
-        where :{
-
-            id : subcategoryId
-        }
-    });
-    if(!subcategoryFound)
-    {
-        res.status(404);
-        throw new Error("The subcategory is not found");
-    }
-    await prisma.product.deleteMany({
-        where : {
-            subCategoryId : subcategoryId
-        }
-    });
+    await deleteProductsService(req.params);
     res.status(200).json({
         message : "All the products of this subcategory have beem removed successfully"
     });
+})
+
+//@Desc Get a specific product
+//@Route GET /api/v1/products/:productId
+//@Access Private (needs an access token)
+export const getProduct = asyncHandler(async(req,res) =>{
+    const productFound = await getProductService(req.params);
+    res.status(200).json({
+        message : "Here is the product and its information : ",
+        productFound: productFound
+    })
+})
+
+
+//@Desc Delete all of the products
+//@Route DELETE /api/v1/products
+//@Access Private (needs both an access token and Admin only permissions)
+export const deleteAllProducts = asyncHandler(async(req,res) =>{
+    await deleteAllProductsService();
+    res.status(200).json({
+        message : "All the products have been removed successfully"
+    })
 })
