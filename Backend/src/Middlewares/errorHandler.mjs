@@ -2,7 +2,7 @@ import STATUSCODES from "../Constants/StatusCode.mjs";
 
 export const errorHandler = (err,req,res,next) =>{
     console.error("FULL ERROR:", err);
-    const statusCode = res.statusCode === 200 ? STATUSCODES.SERVER_ERROR : res.statusCode;
+    const statusCode = err.statusCode || STATUSCODES.SERVER_ERROR;
     switch (statusCode)
     {
         case STATUSCODES.BAD_REQUEST : 
