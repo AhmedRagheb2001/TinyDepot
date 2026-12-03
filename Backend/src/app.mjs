@@ -11,6 +11,7 @@ import productRoutes from "./Routes/productRoutes.mjs";
 import warehouseRoutes from "./Routes/warehouseRoutes.mjs";
 import supplierRoutes from "./Routes/supplierRoutes.mjs";
 import inventoryRoutes from "./Routes/inventoryRoutes.mjs";
+import inventoryTransactionsRoutes from "./Routes/inventoryTransactionsRoutes.mjs";
 const app = express();
 
 //Register public middleware 
@@ -31,6 +32,7 @@ app.use("/api/v1",productRoutes);
 app.use("/api/v1/warehouses",warehouseRoutes);
 app.use("/api/v1/suppliers",supplierRoutes);
 app.use("/api/v1",inventoryRoutes);
+app.use("/api/v1",inventoryTransactionsRoutes);
 //Default GET route 
 app.get("/",(req,res)=>{
     res.status(200).json({
