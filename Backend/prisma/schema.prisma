@@ -21,6 +21,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([firstName, lastName])
+  createdOrders Order[] @relation("creator")
 }
 
 enum Role {
@@ -110,4 +111,24 @@ model InventoryTransaction{
   updatedAt DateTime @updatedAt
   inventoryId String
   inventory Inventory @relation(fields : [inventoryId], references : [id])
+}
+
+
+enum OrderStatus{
+  PENDING
+  APPROVED
+  REJECTED
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+model Order{
+  id String @id @default(uuid())
+  status OrderStatus @default(PENDING)
+  createdBy String
+  creator User @relation("creator", fields : [createdBy], references : [id])
+  expectedDeliveryDate DateTime?
+  createdAt DateTime @default(now())
+  updatedAT DateTime @updatedAt
 }
