@@ -1,8 +1,9 @@
 import prisma from "../Config/prisma.mjs";
 import AppError from "../Utils/appError.mjs";
 
+//This is a service to create a new product
 export const createProductService = async(params,body)=>{
-    const{subcategoryId} = params;
+    const{subcategoryId,supplierId} = params;
     const{name,barcode,description,price} = body;
     if(!name || !barcode)
     {
@@ -10,7 +11,11 @@ export const createProductService = async(params,body)=>{
     }
     if(!subcategoryId)
     {
-        throw new AppError("Please enter the subcategory id",400)
+        throw new AppError("Please enter the subcategory ID",400)
+    }
+    if(!supplierId)
+    {
+        throw new AppError("Please enter the supplier ID",400)
     }
     const subcategoryFound = await prisma.subCategory.findUnique({
         where :{
@@ -21,13 +26,22 @@ export const createProductService = async(params,body)=>{
     {
         throw new AppError("The subcategory is not found",404)
     }
+    const supplierFound = await prisma.supplier.findUnique({
+        where : {
+            id : supplierId
+        }
+    });
+    if(!supplierFound){
+        throw new AppError("This supplier is not found");
+    }
     const newProduct = await prisma.product.create({
         data :{
             name : name,
             barcode : barcode,
             description : description,
             price : price,
-            subCategoryId : subcategoryId
+            subCategoryId : subcategoryId,
+            supplierId : supplierId
         },
         select :{
             id : true ,
@@ -41,12 +55,19 @@ export const createProductService = async(params,body)=>{
                 select :{
                     name : true
                 }
+            },
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
             }
         }
     });
     return newProduct;
 }
 
+//This is a service to get all of the products
 export const getAllProductsService = async()=>{
     const allProducts = await prisma.product.findMany({
         select : {
@@ -61,12 +82,19 @@ export const getAllProductsService = async()=>{
                 select : {
                     name : true
                 }
+            },
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
             }
         }
     });
     return allProducts;
 }
 
+//This is a service to get all the products of a specific subCategory
 export const getProductsService = async(data)=>{
     const {subcategoryId} = data;
     if(!subcategoryId)
@@ -100,12 +128,19 @@ export const getProductsService = async(data)=>{
                 select :{
                     name : true
                 }
+            },
+            supplier : {
+                select :{
+                    name : true,
+                    email : true
+                }
             }
         }
     });
     return products;
 }
 
+//This is a service to update a specific product
 export const updateProductService = async(params,body)=>{
     const {productId} = params;
     const{name,barcode,description,price} =body;
@@ -130,7 +165,7 @@ export const updateProductService = async(params,body)=>{
             name : name ,
             barcode : barcode,
             description : description,
-            price : price
+            price : price,
         },
         select : {
             id : true,
@@ -140,9 +175,16 @@ export const updateProductService = async(params,body)=>{
             price : true,
             createdAt : true,
             updatedAt : true,
+
             subCategory : {
                 select :{
                     name : true
+                }
+            },
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
                 }
             }
         }
@@ -150,6 +192,7 @@ export const updateProductService = async(params,body)=>{
     return updatedProduct;
 }
 
+//This is a service to delete a specific product
 export const deleteProductService = async(params) =>{
     const {productId} = params;
     if(!productId)
@@ -171,7 +214,7 @@ export const deleteProductService = async(params) =>{
         }
     });
 }
-
+//This is a service to delete all the products of a specific subCategory
 export const deleteProductsService= async(params)=>{
     const {subcategoryId} = params;
     if(!subcategoryId)
@@ -196,7 +239,7 @@ export const deleteProductsService= async(params)=>{
         }
     });
 }
-
+//This is a service to get a specific product
 export const getProductService = async(params)=>{
     const{productId} = params;
     if(!productId)
@@ -217,6 +260,10 @@ export const getProductService = async(params)=>{
                 select : {
                     name : true
                 }
+            },
+            supplier : {
+                name : true,
+                email : true
             }
         }
     });
@@ -226,7 +273,53 @@ export const getProductService = async(params)=>{
     }
     return productFound;
 }
-
+//This is a service to delete all the products
 export const deleteAllProductsService = async()=>{
     await prisma.product.deleteMany();
+}
+
+//This is the service to get all the products that are supplied by a specific supplier
+export const getSupplierProductsService = async(params) =>{
+    const {supplierId} = params;
+    if(!supplierId)
+    {
+        res.status(400);
+        throw new Error("Please enter the supplier ID");
+    }
+    const supplierFound = await prisma.supplier.findUnique({
+        where : {
+            id : supplierId
+        }
+    });
+    if(!supplierFound)
+    {
+        res.status(404);
+        throw new Error("This supplier is not found");
+    }
+    const products = await prisma.product.findMany({
+        where : {
+            supplierId : supplierId
+        },
+        select : {
+            id : true,
+            name : true,
+            barcode : true,
+            description : true,
+            price : true,
+            createdAt : true,
+            updatedAt : true,
+            subCategory : {
+                select : {
+                    name : true
+                }
+            },
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    return products;
 }

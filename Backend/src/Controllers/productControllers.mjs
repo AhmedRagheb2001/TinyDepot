@@ -1,12 +1,12 @@
 import asyncHandler from "express-async-handler";
-import prisma from "../Config/prisma.mjs";
 import {createProductService,getAllProductsService,
     getProductsService,updateProductService,
-    deleteProductService,deleteProductsService,getProductService,deleteAllProductsService
+    deleteProductService,deleteProductsService,getProductService,
+    deleteAllProductsService,getSupplierProductsService
 } from "../Services/productServices.mjs";
 
 //@Desc Create a new product
-//@Route POST /api/v1/subCategories/:subcategoryId/products
+//@Route POST /api/v1/subCategories/:subcategoryId/suppliers/:supplierId/products
 //@Access Private (needs both an access token and Admin permissions)
 export const createProduct = asyncHandler (async(req,res) =>{
     const newProduct = await createProductService(req.params,req.body);
@@ -90,4 +90,16 @@ export const deleteAllProducts = asyncHandler(async(req,res) =>{
     res.status(200).json({
         message : "All the products have been removed successfully"
     })
+})
+
+
+//@Desc Get all the products of a specific supplier
+//@Route GET /api/v1/suppliers/:supplierId/products
+//@Access Private (needs both an access token and Admin permissions)
+export const getSupplierProducts = asyncHandler(async(req,res) =>{
+    const products = await getSupplierProductsService(req.params);
+    res.status(200).json({
+        message : "Here are all the products supplied by this supplier : ",
+        products : products 
+    });
 })
