@@ -62,6 +62,9 @@ model Product{
   subCategoryId String
   subCategory subCategory @relation(fields: [subCategoryId], references : [id])
   inventories Inventory[]
+  orderItems OrderItem[]
+  supplierId String
+  supplier Supplier @relation(fields : [supplierId] , references : [id])
 }
 
 model Warehouse{
@@ -82,6 +85,8 @@ model Supplier{
   address String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  orders Order[]
+  products Product[]
 }
 
 model Inventory{
@@ -130,5 +135,21 @@ model Order{
   creator User @relation("creator", fields : [createdBy], references : [id])
   expectedDeliveryDate DateTime?
   createdAt DateTime @default(now())
-  updatedAT DateTime @updatedAt
+  updatedAt DateTime @updatedAt
+  supplierId String
+  supplier Supplier @relation(fields : [supplierId], references : [id])
+  orderItems OrderItem[]
+}
+
+
+model OrderItem{
+  id String @id @default(uuid())
+  quantity Int
+  unitPrice Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt 
+  orderId String
+  order Order @relation(fields : [orderId], references : [id])
+  productId String
+  product Product @relation(fields :  [productId], references : [id])
 }
