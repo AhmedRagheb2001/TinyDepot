@@ -2,7 +2,7 @@ import asyncHandler from "express-async-handler";
 import prisma from "../Config/prisma.mjs";
 
 import {getAllCategoriesService,createCategoryService,
-    updateCategoryService,deleteCategoryService,getCategoryService
+    updateCategoryService,deleteCategoryService,getCategoryService,deleteAllCategoriesService
 } from "../Services/categoryServices.mjs";
 
 //@Desc Get All Categories
@@ -57,5 +57,16 @@ export const getCategory = asyncHandler(async(req,res)=>{
     res.status(200).json({
         message : "Here is the category Information : ",
         categoryFound : categoryFound
+    })
+})
+
+
+//@Desc Delete all of the Categories
+//@Route Delete /api/v1/categories
+//@Access Private (needs both an access token and Admin permissions)
+export const deleteAllCategories = asyncHandler (async(req,res) =>{
+    await deleteAllCategoriesService();
+    res.status(200).json({
+        message : "All of the Categories have been removed successfully"
     })
 })

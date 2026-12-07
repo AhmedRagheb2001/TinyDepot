@@ -138,3 +138,10 @@ export const getCategoryService = async (params) =>{
     }
     return categoryFound;
 }
+
+
+
+//This is a service to delete all of the Categories
+export const deleteAllCategoriesService = async()=>{
+    await prisma.category.deleteMany();
+}
