@@ -1,5 +1,8 @@
 import {Router} from "express";
-import {createOrderItem} from "../Controllers/orderItemControllers.mjs";
+import {createOrderItem,getOrderItems,
+    getAllOrderItems,getOrderItem,updateOrderItem,deleteOrderItem,
+    deleteAllOrderItems,deleteOrderItems
+} from "../Controllers/orderItemControllers.mjs";
 
 const router = Router();
 
