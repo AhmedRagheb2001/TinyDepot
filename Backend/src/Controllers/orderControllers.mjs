@@ -313,3 +313,322 @@ export const deleteSupplierOrders = asyncHandler(async(req,res) =>{
         message : "All the orders that were issued by this supplier have been removed successfully"
     });
 })
+
+
+
+//@Desc Delete all the orders of a specific user
+//@Route DELETE /api/v1/users/:userId/orders
+//@Access Private (needs both an access token and Admin permissions)
+export const deleteUserOrders = asyncHandler(async(req,res) =>{
+    const {userId} = req.params;
+    if(!userId)
+    {
+        res.status(400);
+        throw new Error("Please enter the user ID");
+    }
+    const userFound = await prisma.user.findUnique({
+        where : {
+            id : userId
+        }
+    });
+    if(!userFound)
+    {
+        res.status(404);
+        throw new Error("This user is not found");
+    }
+    await prisma.order.deleteMany({
+        where : {
+            createdBy : userId
+        }
+    });
+    res.status(200).json({
+        message : "All the orders of this user have been removed successfully"
+    });
+})
+
+
+
+//@Desc Approve a specific order 
+//@Route PATCH /api/v1/orders/:orderId/approve
+//@Access Private (needs both an access token and Admin permissions)
+export const approveOrder = asyncHandler(async(req,res) =>{
+    const {orderId} = req.params;
+    if(!orderId)
+    {
+        res.status(400);
+        throw new Error("Please enter the order ID");
+    }
+    const orderFound = await prisma.order.findUnique({
+        where : {
+            id : orderId
+        }
+    });
+    if(!orderFound)
+    {
+        res.status(404);
+        throw new Error("This order is not found");
+    }
+    const approvedOrder = await prisma.order.update({
+        where : {
+            id : orderId
+        },
+        data : {
+            status : "APPROVED"
+        },
+        select : {
+            id : true,
+            status : true,
+            creator : {
+                select : {
+                    firstName : true,
+                    lastName : true,
+                    email : true,
+                    role : true
+                }
+            },
+            expectedDeliveryDate : true,
+            createdAt : true,
+            updatedAt : true,
+            supplier :{
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    res.status(200).json({
+        message : "The order has been approved successfully, and here is its information : ",
+        approvedOrder : approvedOrder
+    });
+})
+
+
+
+//@Desc Reject a specific order 
+//@Route PATCH /api/v1/orders/:orderId/reject
+//@Access Private (needs both an access token and Admin or Warehouse manager permissions)
+export const rejectOrder = asyncHandler(async(req,res) =>{
+    const {orderId} = req.params;
+    if(!orderId)
+    {
+        res.status(400);
+        throw new Error("Please enter the order ID");
+    }
+    const orderFound = await prisma.order.findUnique({
+        where : {
+            id : orderId
+        }
+    });
+    if(!orderFound)
+    {
+        res.status(404);
+        throw new Error("This order is not found");
+    }
+    const rejectedOrder = await prisma.order.update({
+        where : {
+            id : orderId
+        },
+        data : {
+            status : "REJECTED"
+        },
+        select : {
+            id : true,
+            status : true,
+            creator : {
+                select : {
+                    firstName : true,
+                    lastName : true,
+                    email : true,
+                    role : true
+                }
+            },
+            expectedDeliveryDate : true,
+            createdAt : true,
+            updatedAt : true,
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    res.status(200).json({
+        message : "The order has been rejected, and here is its information : ",
+        rejectedOrder : rejectedOrder
+    });
+})
+
+
+
+
+//@Desc Cancel a specific order
+//@Route PATCH /api/v1/orders/:orderId/cancel
+//@Access Private (needs both an access token and Admin or Warehouse manager permissions)
+export const cancelOrder = asyncHandler(async(req,res) =>{
+    const {orderId} = req.params;
+    if(!orderId)
+    {
+        res.status(400);
+        throw new Error("Please enter the order ID");
+    }
+    const orderFound = await prisma.order.findUnique({
+        where : {
+            id : orderId
+        }
+    });
+    if(!orderFound)
+    {
+        res.status(404);
+        throw new Error("This order is not found");
+    }
+    const cancelledOrder = await prisma.order.update({
+        where : {
+            id : orderId
+        },
+        data : {
+            status : "CANCELLED"
+        },
+        select : {
+            id : true,
+            status : true,
+            creator : {
+                select : {
+                    firstName : true,
+                    lastName : true,
+                    email : true,
+                    role : true
+                }
+            },
+            expectedDeliveryDate : true,
+            createdAt : true,
+            updatedAt : true,
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    res.status(200).json({
+        message : "The order has been cancelled successfully, and here is its information : ",
+        cancelledOrder : cancelledOrder
+    });
+})
+
+
+
+//@Desc Mark a specific order as Ordered
+//@Route PATCH /api/v1/orders/:orderId/mark-ordered
+//@Access Private (needs both an access token and Admin or Warehouse manager permissions)
+export const markOrderOrdered = asyncHandler(async(req,res) =>{
+    const {orderId} = req.params;
+    if(!orderId)
+    {
+        res.status(400);
+        throw new Error("Please enter the order ID");
+    }
+    const orderFound = await prisma.order.findUnique({
+        where : {
+            id : orderId
+        }
+    });
+    if(!orderFound)
+    {
+        res.status(404);
+        throw new Error("This order is not found");
+    }
+    const orderedOrder = await prisma.order.update({
+        where : {
+            id  : orderId
+        },
+        data : {
+            status : "ORDERED"
+        },
+        select : {
+            id : true,
+            status : true,
+            creator : {
+                select : {
+                    firstName : true,
+                    lastName : true,
+                    email : true,
+                    role : true
+                }
+            },
+            expectedDeliveryDate : true,
+            createdAt : true,
+            updatedAt : true,
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    res.status(200).json({
+        message : "The order has been ordered successfully, and here is its information : ",
+        orderedOrder : orderedOrder
+    });
+})
+
+
+
+
+//@Desc Mark a specific order as received
+//@Route PATCH /api/v1/orders/:orderId/receive
+//@Access Private (needs an access token and Admin or Warehouse manager permissions)
+export const receiveOrder = asyncHandler(async(req,res) =>{
+    const {orderId} = req.params;
+    if(!orderId)
+    {
+        res.status(400);
+        throw new Error("Please enter the Order ID");
+    }
+    const orderFound = await prisma.order.findUnique({
+        where : {
+            id : orderId
+        }
+    });
+    if(!orderFound)
+    {
+        res.status(404);
+        throw new Error("The order is not found");
+    }
+    const receivedOrder = await prisma.order.update({
+        where : {
+            id : orderId
+        },
+        data : {
+            status: "RECEIVED"
+        },
+        select : {
+            id : true,
+            status : true,
+            creator : {
+                select : {
+                    firstName : true,
+                    lastName : true,
+                    email : true,
+                    role : true
+                }
+            },
+            expectedDeliveryDate : true,
+            createdAt : true,
+            updatedAt : true,
+            supplier : {
+                select : {
+                    name : true,
+                    email : true
+                }
+            }
+        }
+    });
+    res.status(200).json({
+        message : "The order has been received successfully, and here is its information : ",
+        receivedOrder : receivedOrder
+    });
+})

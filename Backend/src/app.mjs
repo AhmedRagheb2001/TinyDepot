@@ -13,6 +13,7 @@ import supplierRoutes from "./Routes/supplierRoutes.mjs";
 import inventoryRoutes from "./Routes/inventoryRoutes.mjs";
 import inventoryTransactionsRoutes from "./Routes/inventoryTransactionsRoutes.mjs";
 import orderRoutes from "./Routes/orderRoutes.mjs";
+import orderItemRoutes from "./Routes/orderItemRoutes.mjs";
 
 const app = express();
 
@@ -35,7 +36,8 @@ app.use("/api/v1/warehouses",warehouseRoutes);
 app.use("/api/v1/suppliers",supplierRoutes);
 app.use("/api/v1",inventoryRoutes);
 app.use("/api/v1",inventoryTransactionsRoutes);
-app.use("/api/v1/",orderRoutes);
+app.use("/api/v1",orderRoutes);
+app.use("/api/v1",orderItemRoutes);
 //Default GET route 
 app.get("/",(req,res)=>{
     res.status(200).json({
