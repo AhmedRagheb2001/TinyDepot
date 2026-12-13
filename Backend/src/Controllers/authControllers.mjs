@@ -1,72 +1,27 @@
 import asyncHandler from "express-async-handler";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-import prisma from "../Config/prisma.mjs";
 import accessTokenGenerate from "../Utils/generateAccessToken.mjs";
 
-dotenv.config();
+import{registerUserService,loginUserService,refreshTokenService
+
+} from "../Services/authServices.mjs";
 
 //@desc Register a new user
 //@route POST /api/v1/auth/register
 //@access Public
 export const registerUser = asyncHandler(async (req,res) => {
-    const {firstName,lastName, email, password} = req.body;
-    if(!firstName || !lastName || !password || !email)
-    {
-        res.status(400);
-        throw new Error("Please enter your information");
-    }
-    const userFound = await prisma.user.findUnique({
-        where : {
-            email
-        }
-    });
-    if(userFound)
-    {
-        res.status(409);
-        throw new Error ("This account already exists");
-    }
-    const hashedPassword = await bcrypt.hash(password,10);
-    const user = await prisma.user.create({
-        data :{
-            firstName,
-            lastName,
-            email,
-            password : hashedPassword
-        }
-    })
+    const newUser = await registerUserService(req.body);
     return res.status(201).json({
         message :"The account has been created successfully",
-        email : user.email
+        newUser : newUser
     })
 })
 //@Desc Login into existing account
 //@Route POST /api/v1/auth/login
 //@access Public
 export const loginUser = asyncHandler(async(req,res) =>{
-    const {email, password} = req.body;
-    if(!email || !password)
-    {
-        res.status(400);
-        throw new Error("Please enter your credentials")
-    }
-    const userFound = await prisma.user.findUnique({
-        where : {
-            email: email
-        }
-    });
-    if(!userFound)
-    {
-        res.status(400);
-        throw new Error("The email doesn't exist");
-    }
-    const isEqualed = await bcrypt.compare(password,userFound.password)
-    if(!isEqualed)
-    {
-        res.status(400);
-        throw new Error("Your password is incorrect");
-    }
+    const userFound = await loginUserService(req.body);
     const accessToken = accessTokenGenerate(userFound);
     const refreshToken = jwt.sign({
         id : userFound.id
@@ -91,15 +46,7 @@ export const loginUser = asyncHandler(async(req,res) =>{
 //@Route POST /api/v1/auth/refresh
 //@Access Public
 export const refreshToken = asyncHandler (async (req,res) =>{
-    const userId = req.userId;
-    const userFound = await prisma.user.findUnique({
-        where : {
-            id : userId
-        }
-    });
-
-    const newAccessToken = accessTokenGenerate(userFound);
-
+    const newAccessToken = await refreshTokenService(req.userId);
     res.clearCookie ("accessToken");
     res.cookie("accessToken",newAccessToken,{
         httpOnly : true,
