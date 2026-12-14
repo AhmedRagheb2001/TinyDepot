@@ -1,13 +1,13 @@
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
+import AppError from "../Utils/appError.mjs";
 dotenv.config();
 
 const accessTokenValidate = (req,res,next)=>{
     const accessToken = req.cookies.accessToken;
     if(!accessToken)
     {
-        res.status(401);
-        return next(new Error("Please send an access token"))
+        return next(new AppError("Please send an access token",401))
     }
     try{
         const decoded = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET);
@@ -16,8 +16,7 @@ const accessTokenValidate = (req,res,next)=>{
     }
     catch(err)
     {
-        res.status(401);
-        return next(new Error ("Please send a valid access token"))
+        return next(new AppError ("Please send a valid access token",401))
     }
 }
 
