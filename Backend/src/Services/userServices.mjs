@@ -65,7 +65,7 @@ export const updateUserService = async(params,body) =>{
     const {error,value} = updateUserSchema.validate(body);
     if(error)
     {
-        throw new AppError(error.detalis[0].messsage,400);
+        throw new AppError(error.details[0].message,400);
     }
     const {firstName,lastName,email,role} = value;
     const {userId} = params;
@@ -102,7 +102,8 @@ export const updateMyAccountService = async(user,body) =>{
     const {error,value} = updateMyAccountSchema.validate(body);
     if(error)
     {
-        throw new Error(error.details[0].message,400);
+        console.log(error);
+        throw new AppError(error.details[0].message,400);
     }
     const {firstName,lastName,email,password} = value;
     const userFound = await prisma.user.findUnique({
