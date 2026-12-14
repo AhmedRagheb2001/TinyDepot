@@ -1,21 +1,13 @@
 import asyncHandler from "express-async-handler";
 import prisma from "../Config/prisma.mjs";
-
+import {getAllUsersService,deleteUserService,getUserService,updateUserService,
+    updateMyAccountService,deleteMyAccountService,deleteAllUsersService
+} from "../Services/userServices.mjs";
 //@Desc Get all the users 
 //@Route GET /api/v1/users
 //@Access Private (ADMIN, and Business owner only)
 export const getAllUsers = asyncHandler(async(req,res) =>{
-    const allUsers = await prisma.user.findMany({
-        select : {
-            id : true,
-            firstName : true,
-            lastName : true,
-            email : true,
-            role : true,
-            createdAt : true,
-            updatedAt : true
-        }
-    });
+    const allUsers = await getAllUsersService();
     res.status(200).json({
         message : "Here are all the users : ",
         allUsers : allUsers
@@ -26,17 +18,7 @@ export const getAllUsers = asyncHandler(async(req,res) =>{
 //@Route DELETE /api/v1/users/:userId
 //@Access Private (ADMIN, and Business owner only)
 export const deleteUser = asyncHandler(async(req,res) =>{
-    const {userId} = req.params;
-    if(!userId)
-    {
-        res.status(400);
-        throw new Error("Please enter the user id");
-    }
-    const userFound = await prisma.user.delete({
-        where : {
-            id : userId
-        }
-    })
+    await deleteUserService(req.params);
     res.status(200).json({
         message : "The user has been deleted successfully"
     })
@@ -46,24 +28,7 @@ export const deleteUser = asyncHandler(async(req,res) =>{
 //@Route GET /api/v1/users/:userId
 //@Access Private 
 export const getUser = asyncHandler(async (req,res) =>{
-    const {userId} = req.params;
-    if(!userId)
-    {
-        res.status(400);
-        throw new Error("Please enter the user id");
-    }
-    const userFound = await prisma.user.findUnique({
-        where :{
-            id : userId
-        },
-        select : {
-            id : true,
-            firstName : true,
-            lastName : true,
-            email : true,
-            role : true
-        }
-    });
+    const userFound = await getUserService(req.params);
     res.status(200).json({
         message : "Here is the user info : ",
         userFound : userFound
@@ -74,33 +39,7 @@ export const getUser = asyncHandler(async (req,res) =>{
 //@Route PATCH /api/v1/users/:userId 
 //@Access Private(needs an access token and permissions to perform this action)
 export const updateUserAccount = asyncHandler(async(req,res) =>{
-    const {firstName, lastName, email,password,role} = req.body;
-    const {userId} = req.params;
-    // const {role} = req.user
-    if(!userId)
-    {
-        res.status(400);
-        throw new Error("Please send s user id");
-    }
-    const updatedUser = await prisma.user.update({
-        where : {
-            id : userId
-        },
-        data :{
-            firstName,
-            lastName,
-            email,
-            password,
-            role
-        },
-        select : {
-            id : true,
-            firstName : true,
-            lastName : true,
-            email : true,
-            role : true
-        }
-    });
+    const updatedUser = await updateUserService(req.params,req.body);
     res.status(200).json({
         message : "Here is the updated user",
         updatedUser
@@ -111,36 +50,7 @@ export const updateUserAccount = asyncHandler(async(req,res) =>{
 //@Route PATCH /api/v1/users/me 
 //@Access Private(needs an access token)
 export const updateMyAccount = asyncHandler (async(req,res) =>{
-    const {id} = req.user;
-    const {firstName,lastName,email,password}= req.body;
-    const userFound = await prisma.user.findUnique({
-        where : {
-            id : id
-        }
-    });
-    if(!userFound)
-    {
-        res.status(404);
-        throw new Error("The user is not found");
-    }
-    const updatedUser = await prisma.user.update({
-        where : {
-            id : id   
-        },
-        data : {
-            firstName,
-            lastName,
-            email,
-            password,
-        },
-        select :{
-            id : true,
-            firstName : true,
-            lastName : true,
-            email : true,
-            role : true
-        }
-    });
+    const updatedUser = await updateMyAccountService(req.user,req.body);
     res.status(200).json({
         message : "Here is your updated account : ",
         updatedUser
@@ -151,25 +61,21 @@ export const updateMyAccount = asyncHandler (async(req,res) =>{
 //@Route DELETE /api/v1/users/me
 //@Access Private (needs an access token)
 export const deleteMyAccount = asyncHandler(async(req,res) =>{
-    const {id} = req.user;
-    const userFound = await prisma.user.findUnique({
-        where : {
-            id : id
-        }
-    });
-    if(!userFound)
-    {
-        res.status(404);
-        throw new Error("The user is not found!");
-    }
-    await prisma.user.delete({
-        where :{
-            id : id
-        }
-    });
+    await deleteMyAccountService(req.user);
     res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
     res.status(200).json({
         message : "Your user account has been removed successfully"
+    });
+})
+
+
+//@Desc Delete all of the user accounts
+//@Route DELETE /api/v1/users
+//@Access Private (needs both an access token and Admin permissions)
+export const deleteAllUsers = asyncHandler(async(req,res) =>{
+    await deleteAllUsersService();
+    res.status(200).json({
+        message : "All the users have been removed successfully"
     });
 })
